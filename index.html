@@ -1139,14 +1139,15 @@ footer{background:#040304;padding:44px clamp(24px,5vw,80px);border-top:1px solid
 /* SUPABASE INIT */
 const _sb = window.supabase.createClient(
   'https://qrmurnlkslygqjgawutg.supabase.co',
-  'sb_publishable_xiEi6k-FTo45otthys09-w_kzqWgOH4'
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFybXVybmxrc2x5Z3FqZ2F3dXRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwMTI4MjEsImV4cCI6MjA4MDU4ODgyMX0.7hRv1ShH1s5PjH436lDOGIcQ_sv_KuLCoAyRJJJlNxQ'
 );
 
-/* FETCH REAL WAITLIST COUNT ON LOAD */
-(async function loadWaitlistCount(){
+/* FETCH REAL WAITLIST COUNT — called after cnt is declared */
+async function loadWaitlistCount(){
   try {
     const { count, error } = await _sb.from('waitlist').select('*', { count: 'exact', head: true });
-    if (!error && typeof count === 'number' && count > 0) {
+    if (error) { console.error('[Kloth] Supabase count error:', error.message); return; }
+    if (typeof count === 'number' && count > 0) {
       cnt = count;
       const fmt = cnt.toLocaleString('en-IN');
       const hc = document.getElementById('heroCount');  if (hc) hc.textContent = fmt;
@@ -1154,8 +1155,8 @@ const _sb = window.supabase.createClient(
       const ln = document.getElementById('liveNum');     if (ln) ln.textContent = fmt;
       if (typeof update10KBar === 'function') update10KBar(cnt);
     }
-  } catch (e) { /* silent — fall back to default count */ }
-})();
+  } catch (e) { console.error('[Kloth] Supabase fetch failed:', e); }
+}
 </script>
 
 <script>
@@ -1521,7 +1522,8 @@ function update10KBar(count){
 setTimeout(()=>update10KBar(cnt),600);
 
 /* COUNTER */
-let cnt=1247;
+let cnt=0;
+loadWaitlistCount();
 setInterval(()=>{
   if(Math.random()<.35){
     cnt++;
